@@ -17,6 +17,20 @@ def test_home_page_loads(client):
     assert b"BinSort" in response.data
 
 
+def test_page_tells_users_the_photo_goes_to_an_ai(client):
+    page = client.get("/").data
+    assert b"Gemini AI" in page
+    assert b"never saved" in page
+
+
+def test_photo_result_is_grouped_by_bin(client, photo):
+    response = client.post("/sort", data={"photo": (io.BytesIO(photo), "pile.jpg")},
+                           content_type="multipart/form-data")
+    by_bin = response.get_json()["by_bin"]
+    assert by_bin["Recycling"] == ["Fanta bottle"]
+    assert "Banana peel" in by_bin["Food/organic"]
+
+
 def test_post_photo(client, photo):
     response = client.post("/sort", data={"photo": (io.BytesIO(photo), "pile.jpg")},
                            content_type="multipart/form-data")

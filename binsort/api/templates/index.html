@@ -16,11 +16,15 @@
     .bin { font-weight: bold; }
     .tip { font-size: 0.9em; color: #555; }
     .fb button { font-size: 0.8em; padding: 2px 8px; }
+    .note { font-size: 0.85em; color: #555; }
+    .summary { margin-top: 12px; border: 1px solid #ccc; border-radius: 8px; padding: 8px 12px; }
   </style>
 </head>
 <body>
   <h1>BinSort</h1>
   <p>Take one photo of your rubbish and find out which bin each item goes in.</p>
+  <p class="note">Your photo is sent to Google's Gemini AI to find the items. Location and other
+    hidden data are removed first, and the photo is never saved.</p>
 
   <form id="photo-form">
     <label>Photo of your rubbish<br>
@@ -67,6 +71,20 @@ function show(data) {
     });
     results.appendChild(div);
   });
+
+  // Should have from D1: summary grouped by bin (the API already sends by_bin).
+  const bins = Object.entries(data.by_bin || {});
+  if (bins.length) {
+    const summary = document.createElement("div");
+    summary.className = "summary";
+    summary.innerHTML = "<b>Summary by bin</b>";
+    bins.forEach(([bin, names]) => {
+      const line = document.createElement("div");
+      line.textContent = (bin === "Depends" ? "Depends if clean or dirty" : bin) + ": " + names.join(", ");
+      summary.appendChild(line);
+    });
+    results.appendChild(summary);
+  }
 }
 
 async function send(form) {
