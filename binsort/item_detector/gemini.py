@@ -39,10 +39,11 @@ RATE_LIMITED = "The free AI limit has been reached for now. Try again in a minut
 
 
 class GeminiDetector(ItemDetector):
-    def __init__(self, api_key, model="gemini-3.5-flash-lite", timeout=20):
+    def __init__(self, api_key, model="gemini-3.5-flash-lite", timeout=20, first_timeout=10):
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
+        self.first_timeout = first_timeout
 
     def detect(self, photo):
         image = {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(photo).decode()}}
@@ -63,12 +64,7 @@ class GeminiDetector(ItemDetector):
                                  "temperature": 0},
         }
         try:
-            response = requests.post(
-                API_URL.format(model=self.model),
-                headers={"x-goog-api-key": self.api_key},
-                json=body,
-                timeout=self.timeout,
-            )
+            response = self._post(body)
             if response.status_code == 429:
                 raise AIUnavailable(RATE_LIMITED)
             response.raise_for_status()
@@ -79,6 +75,23 @@ class GeminiDetector(ItemDetector):
         except (requests.RequestException, KeyError, IndexError, ValueError):
             raise AIUnavailable("The AI service could not be reached.")
         return parse_reply(text)
+
+    def _post(self, body):
+        """Send the request. If the first try times out or can't connect, try once more.
+
+        In testing the first photo after the app started often timed out, then worked at once
+        when sent again. A normal answer takes about 2 seconds, so the first try waits 10."""
+        for attempt, timeout in enumerate((self.first_timeout, self.timeout)):
+            try:
+                return requests.post(
+                    API_URL.format(model=self.model),
+                    headers={"x-goog-api-key": self.api_key},
+                    json=body,
+                    timeout=timeout,
+                )
+            except (requests.Timeout, requests.ConnectionError):
+                if attempt == 1:
+                    raise
 
 
 def parse_reply(text):

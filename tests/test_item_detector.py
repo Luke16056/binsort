@@ -99,6 +99,35 @@ def test_gemini_rate_limit_says_so(monkeypatch, photo):
         GeminiDetector(api_key="test-key").detect(photo)
 
 
+def test_gemini_tries_again_after_a_timeout(monkeypatch, photo):
+    calls = []
+    reply = {"candidates": [{"content": {"parts": [{"text": '[{"name": "Can", "material": "drinks_can", '
+                                                          '"condition": "clean", "confidence": 0.9}]'}]}}]}
+
+    def post(*args, timeout=None, **kwargs):
+        calls.append(timeout)
+        if len(calls) == 1:
+            raise requests.Timeout()
+        return FakeResponse(200, reply)
+    monkeypatch.setattr(gemini.requests, "post", post)
+
+    items = GeminiDetector(api_key="test-key").detect(photo)
+    assert calls == [10, 20]
+    assert items[0].material == "drinks_can"
+
+
+def test_gemini_does_not_retry_when_limit_reached(monkeypatch, photo):
+    calls = []
+
+    def post(*args, **kwargs):
+        calls.append(1)
+        return FakeResponse(429)
+    monkeypatch.setattr(gemini.requests, "post", post)
+    with pytest.raises(AIUnavailable, match="limit"):
+        GeminiDetector(api_key="test-key").detect(photo)
+    assert len(calls) == 1
+
+
 def test_gemini_reply_split_over_parts_is_joined(monkeypatch, photo):
     sent = {}
     parts = [{"text": "thinking...", "thought": True},
