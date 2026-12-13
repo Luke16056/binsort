@@ -11,14 +11,36 @@ def test_clean_bottle_goes_in_recycling(db):
     assert BinRules(db).bin_for(make_item("Fanta bottle", "plastic_bottle", "clean", 0.9))["bin"] == "Recycling"
 
 
-def test_dirty_pot_goes_in_general_waste(db):
-    assert BinRules(db).bin_for(make_item("Yoghurt pot", "plastic_tub", "dirty", 0.9))["bin"] == "General waste"
+def test_dirty_pot_says_rinse_and_recycle(db):
+    result = BinRules(db).bin_for(make_item("Yoghurt pot", "plastic_tub", "dirty", 0.9))
+    assert result["bin"] == "Recycling"
+    assert "rinse" in result["tip"].lower()
+
+
+def test_dirty_soft_plastic_still_goes_in_general_waste(db):
+    assert BinRules(db).bin_for(make_item("Crisp packet", "soft_plastic", "dirty", 0.9))["bin"] == "General waste"
 
 
 def test_unknown_condition_gives_both_answers(db):
-    result = BinRules(db).bin_for(make_item("Yoghurt pot", "plastic_tub", "unknown", 0.9))
+    result = BinRules(db).bin_for(make_item("Crisp packet", "soft_plastic", "unknown", 0.9))
     assert result["bin"] == "Depends"
     assert (result["if_clean"], result["if_dirty"]) == ("Recycling", "General waste")
+
+
+def test_aerosol_is_hazardous_not_recycling(db):
+    result = BinRules(db).bin_for(make_item("Lynx body spray", "aerosol_can", "clean", 0.9))
+    assert result["bin"] == "Drop-off point"
+    assert "recycling centre" in result["tip"]
+
+
+def test_drinking_glass_does_not_go_to_bottle_bank(db):
+    assert BinRules(db).bin_for(make_item("Broken mug", "glass_crockery", "unknown", 0.9))["bin"] == "General waste"
+
+
+def test_typed_text_finds_new_item_types(db):
+    rules = BinRules(db)
+    assert rules.find_by_text("empty deodorant can").material == "aerosol_can"
+    assert rules.find_by_text("old jeans").material == "clothes_textiles"
 
 
 def test_glass_goes_to_bottle_bank_either_way(db):

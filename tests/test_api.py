@@ -27,7 +27,7 @@ def test_photo_result_is_grouped_by_bin(client, photo):
     response = client.post("/sort", data={"photo": (io.BytesIO(photo), "pile.jpg")},
                            content_type="multipart/form-data")
     by_bin = response.get_json()["by_bin"]
-    assert by_bin["Recycling"] == ["Fanta bottle"]
+    assert by_bin["Recycling"] == ["Fanta bottle", "Yoghurt pot"]
     assert "Banana peel" in by_bin["Food/organic"]
 
 

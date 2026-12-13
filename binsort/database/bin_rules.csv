@@ -1,19 +1,31 @@
 material,label,if_clean,if_dirty,keywords,tip
-plastic_bottle,Plastic bottle,Recycling,General waste,plastic bottle;water bottle;fanta;coke bottle;7up;lucozade;shampoo bottle;milk bottle,Drinks bottle with the Re-turn logo? Bring it back to a Re-turn machine for your deposit.
-drinks_can,Drinks can,Recycling,General waste,can;drinks can;coke can;beer can,Drinks can with the Re-turn logo? Bring it back to a Re-turn machine for your deposit.
-food_tin,Food tin,Recycling,General waste,tin;bean tin;soup tin;tuna tin;pet food tin,Rinse it first.
-plastic_tub,Plastic tub or pot,Recycling,General waste,yoghurt pot;yogurt pot;butter tub;tub;food tray;punnet,Rinse it first. A dirty pot can spoil the whole recycling bin.
-soft_plastic,Soft plastic,Recycling,General waste,plastic bag;bread bag;wrapper;cling film;plastic film;bubble wrap,Clean and dry soft plastics can go in the recycling bin.
-paper,Paper,Recycling,Food/organic,paper;newspaper;magazine;envelope;letter,Keep it clean and dry. Food-soiled paper can go in the food bin. Shiny till receipts (thermal paper) go in general waste.
-cardboard,Cardboard,Recycling,Food/organic,cardboard;box;pizza box;cereal box;egg box,Flatten boxes. Tear off the greasy part of a pizza box for the food bin and recycle the clean part.
-carton,Drinks carton,Recycling,General waste,carton;milk carton;juice carton;tetra pak,Rinse it and squash it.
-foil,Aluminium foil or tray,Recycling,General waste,foil;tin foil;foil tray,Scrunch clean foil into a ball.
-glass_bottle,Glass bottle,Bottle bank,Bottle bank,glass bottle;wine bottle;beer bottle,Rinse it and take off the lid. Glass never goes in your recycling bin.
+plastic_bottle,Plastic bottle,Recycling,Recycling,plastic bottle;water bottle;fanta;coke bottle;7up;lucozade;shampoo bottle;milk bottle;cleaning spray bottle;washing up liquid;detergent bottle;bleach bottle;juice bottle,"Empty it and give it a rinse, then recycle it. Re-turn logo? Bring it back to a Re-turn machine for your deposit."
+drinks_can,Drinks can,Recycling,Recycling,can;drinks can;coke can;beer can,"Empty it and give it a rinse, then recycle it. Re-turn logo? Bring it back to a Re-turn machine for your deposit."
+food_tin,Food tin,Recycling,Recycling,tin;bean tin;soup tin;tuna tin;pet food tin,"Give it a quick rinse, then recycle it."
+plastic_tub,Plastic tub or pot,Recycling,Recycling,yoghurt pot;yogurt pot;butter tub;tub;food tray;punnet;meat tray;fruit punnet;plastic tray;plant pot;flower pot;takeaway container;plastic lid;bottle top,"Give it a quick rinse, then recycle it. A dirty pot can spoil the whole recycling bin."
+soft_plastic,Soft plastic,Recycling,General waste,plastic bag;bread bag;wrapper;cling film;plastic film;bubble wrap;crisp packet;sweet wrapper;chocolate wrapper;biscuit wrapper;frozen food bag;salad bag;pasta bag;cereal bag;pet food pouch;parcel bag,"Clean and dry soft plastics, like crisp packets and wrappers, can go in the recycling bin. Shake out any crumbs first."
+paper,Paper,Recycling,Food/organic,paper;newspaper;magazine;envelope;letter;junk mail;leaflet;catalogue;notebook;greeting card,Keep it clean and dry. Food-soiled paper can go in the food bin. Shiny till receipts (thermal paper) go in general waste.
+cardboard,Cardboard,Recycling,Food/organic,cardboard;box;pizza box;cereal box;egg box;toilet roll tube;kitchen roll tube;crisp tube;shoe box;delivery box,Flatten boxes. Tear off the greasy part of a pizza box for the food bin and recycle the clean part.
+carton,Drinks carton,Recycling,Recycling,carton;milk carton;juice carton;tetra pak,"Rinse it and squash it, then recycle it."
+foil,Aluminium foil or tray,Recycling,Recycling,foil;tin foil;foil tray,"Wipe or rinse off any food, scrunch it into a ball, then recycle it."
+glass_bottle,Glass bottle,Bottle bank,Bottle bank,glass bottle;wine bottle;beer bottle;perfume bottle;sauce bottle;oil bottle,Rinse it and take off the lid. Glass never goes in your recycling bin.
 glass_jar,Glass jar,Bottle bank,Bottle bank,jar;jam jar;glass jar;sauce jar,Rinse it. The metal lid can go in recycling.
-food_waste,Food waste,Food/organic,Food/organic,food;banana peel;apple core;tea bag;teabag;leftovers;eggshell;bones,No plastic bags in the food bin. Use compostable bags or paper.
+food_waste,Food waste,Food/organic,Food/organic,food;banana peel;apple core;tea bag;teabag;leftovers;eggshell;bones;coffee grounds;fruit;vegetable peel;bread;meat;fish,No plastic bags in the food bin. Use compostable bags or paper.
 coffee_cup,Takeaway coffee cup,General waste,General waste,coffee cup;takeaway cup;paper cup,Most takeaway cups have a plastic lining. The clean lid and cardboard sleeve can go in recycling.
 polystyrene,Polystyrene,General waste,General waste,polystyrene;styrofoam;foam tray,Polystyrene cannot be recycled at home.
 napkin_tissue,Napkin or tissue,Food/organic,Food/organic,napkin;tissue;kitchen roll;paper towel,
-nappy,Nappy,General waste,General waste,nappy;diaper;wipes;baby wipe,
+nappy,Nappy,General waste,General waste,nappy;diaper;wipes;baby wipe;wet wipes;sanitary pad;tampon,
 battery,Battery,Drop-off point,Drop-off point,battery;batteries,Never put batteries in any bin. Most shops that sell them take them back for free.
-small_electrical,Small electrical item,Drop-off point,Drop-off point,charger;cable;phone;earphones;electrical,Bring to a shop or civic amenity site that takes electrical waste (WEEE).
+small_electrical,Small electrical item,Drop-off point,Drop-off point,charger;cable;phone;earphones;electrical;vape;e-cigarette;electric toothbrush;light bulb;bulb;headphones;remote control;smoke alarm,Bring to a shop or civic amenity site that takes electrical waste (WEEE).
+aerosol_can,Aerosol can,Drop-off point,Drop-off point,aerosol;deodorant can;body spray;spray can;hairspray;air freshener;shaving foam;spray paint,"Aerosols count as hazardous waste in Ireland, so they can't go in any household bin, even when empty. Bring it to your local recycling centre (civic amenity site)."
+glass_crockery,"Drinking glass, mug or plate",General waste,General waste,drinking glass;broken glass;wine glass;mug;plate;bowl;crockery;pyrex;mirror,Only glass bottles and jars go to the bottle bank. Wrap broken glass or crockery in paper and put it in general waste.
+drink_pouch,Food or drink pouch,General waste,General waste,drink pouch;juice pouch;baby food pouch;squeezy pouch,"Drink and baby food pouches are layers of plastic and foil stuck together, so they can't be recycled."
+toothpaste_tube,Tube or sachet,General waste,General waste,toothpaste;toothpaste tube;cream tube;sachet;sauce sachet,"Tubes and sachets can't be fully emptied and are mixed materials, so they go in general waste."
+blister_pack,Blister pack,General waste,General waste,blister pack;pill packet;tablet packet,"Pill packets mix plastic and foil, so they go in general waste. The cardboard box can be recycled."
+hygiene_item,Bathroom or personal item,General waste,General waste,toothbrush;razor;cotton wool;cotton bud;make-up;cosmetics;sponge;plaster;disposable glove,"These can't be recycled, so they go in general waste."
+small_mixed_item,Small mixed-material item,General waste,General waste,pen;biro;marker;sellotape;tape;cd;dvd;bank card;sim card;lighter,"Small items made of mixed materials can't be recycled. If it still works, a charity shop might take it."
+garden_waste,Garden waste,Food/organic,Food/organic,grass;grass clippings;leaves;flowers;plants;weeds;hedge clippings;twigs,Garden waste goes in the brown bin. Big branches go to a recycling centre.
+pet_waste,Pet waste or cat litter,General waste,General waste,dog poo;pet waste;cat litter;poo bag,"Pet waste and cat litter go in general waste, not the brown bin."
+clothes_textiles,Clothes or fabric,Drop-off point,Drop-off point,clothes;t-shirt;jumper;jeans;shoes;boots;towel;bedding;curtains;fabric,"Bring clean, dry clothes, shoes and fabric to a textile bank or charity shop. Don't put them in the recycling bin."
+hazardous_chemical,Paint or chemicals,Drop-off point,Drop-off point,paint;paint tin;chemicals;weed killer;nail varnish;engine oil;petrol;gas canister,Bring it to your local recycling centre (civic amenity site). Never pour it down the drain or put it in a bin.
+medicine,Medicine or sharps,Drop-off point,Drop-off point,medicine;tablets;pills;inhaler;syringe;needle,Bring unused medicines and inhalers back to your pharmacy. Never put needles in any bin: ask your pharmacy for a sharps box.

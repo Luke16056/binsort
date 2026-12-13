@@ -48,7 +48,7 @@ def test_typed_item_uses_ai(db):
 
 def test_typed_item_still_works_when_ai_is_down(db):
     result = make_sorter(db, fail=True).sort_text("dirty yoghurt pot")
-    assert result["items"][0]["bin"] == "General waste"
+    assert result["items"][0]["bin"] == "Recycling"
     assert "not available" in result["message"]
 
 

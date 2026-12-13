@@ -16,6 +16,9 @@ SAMPLE_PILE = [
 
 # Very small word list so typed items also work with the fake.
 TYPED_WORDS = {
+    "deodorant": "aerosol_can", "spray": "aerosol_can", "mug": "glass_crockery",
+    "grass": "garden_waste", "clothes": "clothes_textiles", "paint": "hazardous_chemical",
+    "medicine": "medicine",
     "bottle": "plastic_bottle", "can": "drinks_can", "tin": "food_tin",
     "yoghurt": "plastic_tub", "yogurt": "plastic_tub", "wrapper": "soft_plastic",
     "bag": "soft_plastic", "paper": "paper", "box": "cardboard", "carton": "carton",

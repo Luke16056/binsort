@@ -15,7 +15,9 @@ MATERIALS = [
     "plastic_bottle", "drinks_can", "food_tin", "plastic_tub", "soft_plastic",
     "paper", "cardboard", "carton", "foil", "glass_bottle", "glass_jar",
     "food_waste", "coffee_cup", "polystyrene", "napkin_tissue", "nappy",
-    "battery", "small_electrical", "unknown",
+    "battery", "small_electrical", "aerosol_can", "glass_crockery", "drink_pouch",
+    "toothpaste_tube", "blister_pack", "hygiene_item", "small_mixed_item", "garden_waste",
+    "pet_waste", "clothes_textiles", "hazardous_chemical", "medicine", "unknown",
 ]
 CONDITIONS = ["clean", "dirty", "unknown"]
 
