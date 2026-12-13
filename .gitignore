@@ -7,3 +7,4 @@ venv/
 accuracy_test.db
 accuracy_results.csv
 test_photos/
+.playwright-mcp/

@@ -3,99 +3,460 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#EEF2EF">
   <title>BinSort</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 16px; color: #222; }
-    h1 { margin-bottom: 4px; }
-    form { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-    input[type=text] { width: 100%; padding: 8px; box-sizing: border-box; margin: 8px 0; }
-    button { padding: 8px 14px; cursor: pointer; }
-    .msg { background: #f3f3f3; padding: 8px; border-radius: 6px; }
-    .error { background: #fde2e2; }
-    .item { border-bottom: 1px solid #ddd; padding: 8px 0; }
-    .bin { font-weight: bold; }
-    .tip { font-size: 0.9em; color: #555; }
-    .fb button { font-size: 0.8em; padding: 2px 8px; }
-    .note { font-size: 0.85em; color: #555; }
-    .summary { margin-top: 12px; border: 1px solid #ccc; border-radius: 8px; padding: 8px 12px; }
+    :root {
+      --paper: #EEF2EF;
+      --surface: #FFFFFF;
+      --ink: #13211A;
+      --ink-soft: #435249;
+      --line: #CCD6CF;
+      --focus: #0B57D0;
+      --action: #13211A;
+      --error-bg: #FBE4E1;
+      --error-ink: #8A1C10;
+
+      /* Bin colours: each passes AA with its text colour. */
+      --recycling: #1F7A3A;
+      --general: #2B2F33;
+      --food: #7A4A21;
+      --bottle: #155E75;
+      --unsure: #F2B630;
+      --unsure-ink: #13211A;
+
+      --radius: 14px;
+      --tap: 52px;
+      color-scheme: light;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.5;
+      caret-color: var(--recycling);
+      accent-color: var(--recycling);
+    }
+
+    ::selection { background: #BFE3C9; color: var(--ink); }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .page {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Header */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 12px;
+    }
+    .brand-mark { display: flex; gap: 3px; }
+    .brand-mark span { width: 8px; height: 22px; border-radius: 3px; }
+    .brand-mark span:nth-child(1) { background: var(--recycling); }
+    .brand-mark span:nth-child(2) { background: var(--general); }
+    .brand-mark span:nth-child(3) { background: var(--food); }
+    .brand-mark span:nth-child(4) { background: var(--bottle); }
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      line-height: 1.35;
+      font-weight: 600;
+      text-wrap: balance;
+    }
+    .note {
+      margin: 0 0 20px;
+      font-size: 0.9375rem;
+      color: var(--ink-soft);
+    }
+
+    /* Forms */
+    form { margin: 0; }
+    .photo-form { display: grid; gap: 12px; }
+
+    .picker {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 96px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 2px dashed #9AAAA0;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color .15s ease-out, background-color .15s ease-out;
+    }
+    .picker:hover { border-color: var(--recycling); }
+    .picker:focus-within {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .picker.has-file {
+      border-style: solid;
+      border-color: var(--recycling);
+      background: #F3FAF5;
+    }
+    .picker svg { flex: none; width: 36px; height: 36px; color: var(--recycling); }
+    .picker-text { display: grid; min-width: 0; }
+    .picker-title { font-weight: 700; font-size: 1.125rem; }
+    .picker-file {
+      color: var(--ink-soft);
+      font-size: 0.9375rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* Visually hidden but still focusable and able to show "required" validation. */
+    .picker input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 12px;
+      min-height: var(--tap);
+    }
+    .primary {
+      width: 100%;
+      padding: 14px 20px;
+      border: 0;
+      background: var(--action);
+      color: #fff;
+      font-size: 1.125rem;
+      font-weight: 700;
+      transition: background-color .15s ease-out, transform .1s ease-out;
+    }
+    .primary:hover { background: #24382D; }
+    .primary:active { transform: scale(.985); }
+    button:disabled { opacity: .55; cursor: progress; }
+
+    .divider { margin: 28px 0 20px; border: 0; border-top: 1px solid var(--line); }
+
+    .text-form label { display: block; font-weight: 700; margin-bottom: 8px; }
+    .text-row { display: flex; gap: 8px; }
+    input[type=text] {
+      flex: 1;
+      min-width: 0;
+      min-height: var(--tap);
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid #9AAAA0;
+      border-radius: 12px;
+    }
+    input[type=text]::placeholder { color: #66746B; }
+    input[type=text]:focus-visible { border-color: var(--focus); border-radius: 12px; }
+    .secondary {
+      padding: 0 22px;
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .secondary:hover { background: #E3EAE5; }
+
+    /* Results */
+    #results { margin-top: 28px; display: grid; gap: 14px; }
+    #results:empty { display: none; }
+
+    .msg {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #E1E8E3;
+      font-weight: 600;
+    }
+    .msg.error {
+      display: flex;
+      gap: 10px;
+      background: var(--error-bg);
+      color: var(--error-ink);
+    }
+    .msg.error svg { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+    .msg.loading { display: flex; align-items: center; gap: 10px; }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 3px solid #B5C2B9;
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .item {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(19, 33, 26, .08), 0 4px 12px rgba(19, 33, 26, .06);
+      overflow: hidden;
+    }
+    /* The "lid": a band in the bin's own colour. */
+    .lid { display: flex; }
+    .lid-part {
+      flex: 1;
+      padding: 10px 16px;
+      color: #fff;
+      font-size: 1.1875rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .lid-part small {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .lid-part + .lid-part { border-left: 2px solid var(--surface); }
+    .bin-recycling { background: var(--recycling); }
+    .bin-general { background: var(--general); }
+    .bin-food { background: var(--food); }
+    .bin-bottle { background: var(--bottle); }
+    /* Dashed edge says "unresolved" without relying on colour alone. */
+    .bin-unsure { background: var(--unsure); color: var(--unsure-ink); outline: 2px dashed var(--unsure-ink); outline-offset: -6px; }
+
+    .item-body { padding: 14px 16px 16px; }
+    .name { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+    .tip { margin: 4px 0 0; color: var(--ink-soft); }
+    .tip:empty { display: none; }
+    .fb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+    .fb-q { flex: 1 1 auto; }
+    .fb button {
+      min-width: 76px;
+      padding: 0 16px;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .fb button:hover { border-color: var(--ink); }
+    .fb.done { color: var(--recycling); }
+
+    .summary {
+      padding: 16px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(19, 33, 26, .08), 0 4px 12px rgba(19, 33, 26, .06);
+    }
+    .summary h2 { margin: 0 0 12px; font-size: 1.125rem; }
+    .summary-row {
+      display: grid;
+      grid-template-columns: minmax(112px, 38%) 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 8px 0;
+    }
+    .summary-row + .summary-row { border-top: 1px solid var(--line); }
+    .summary-bin {
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      line-height: 1.3;
+    }
+    .summary-bin.bin-unsure { color: var(--unsure-ink); outline-offset: -4px; }
+    .summary-bin.bin-depends { background: var(--surface); color: var(--ink); border: 2px dashed var(--ink-soft); }
+    .summary-names { padding-top: 6px; }
+
+    .reveal { animation: reveal .35s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (min-width: 700px) {
+      .page { padding-top: 56px; }
+      h1 { font-size: 2rem; }
+      .lead { font-size: 1.375rem; }
+    }
   </style>
 </head>
 <body>
-  <h1>BinSort</h1>
-  <p>Take one photo of your rubbish and find out which bin each item goes in.</p>
-  <p class="note">Your photo is sent to Google's Gemini AI to find the items. Location and other
-    hidden data are removed first, and the photo is never saved.</p>
+  <main class="page">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <h1>BinSort</h1>
+    </header>
+    <p class="lead">Take one photo of your rubbish and find out which bin each item goes in.</p>
+    <p class="note">Your photo is sent to Google's Gemini AI to find the items. Location and other hidden data are removed first, and the photo is never saved.</p>
 
-  <form id="photo-form">
-    <label>Photo of your rubbish<br>
-      <input type="file" name="photo" accept="image/*" capture="environment" required>
-    </label>
-    <button type="submit">Sort my rubbish</button>
-  </form>
+    <form id="photo-form" class="photo-form">
+      <label class="picker" id="picker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.3-2h7l1.3 2h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/>
+          <circle cx="12" cy="13" r="3.8"/>
+        </svg>
+        <span class="picker-text">
+          <span class="picker-title">Photo of your rubbish</span>
+          <span class="picker-file" id="picker-file">Tap to take or choose a photo</span>
+        </span>
+        <input type="file" name="photo" accept="image/*" capture="environment" required>
+      </label>
+      <button type="submit" class="primary">Sort my rubbish</button>
+    </form>
 
-  <form id="text-form">
-    <label>Or type an item
-      <input type="text" name="text" placeholder="e.g. dirty yoghurt pot">
-    </label>
-    <button type="submit">Check</button>
-  </form>
+    <hr class="divider">
 
-  <div id="results"></div>
+    <form id="text-form" class="text-form">
+      <label for="text-item">Or type an item</label>
+      <div class="text-row">
+        <input type="text" id="text-item" name="text" placeholder="e.g. dirty yoghurt pot" autocomplete="off">
+        <button type="submit" class="secondary">Check</button>
+      </div>
+    </form>
+
+    <div id="results" aria-live="polite"></div>
+  </main>
 
 <script>
 const results = document.getElementById("results");
+const ALERT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
+
+const BIN_CLASS = {
+  "Recycling": "bin-recycling",
+  "General waste": "bin-general",
+  "Food/organic": "bin-food",
+  "Bottle bank": "bin-bottle",
+};
+const binClass = bin => BIN_CLASS[bin] || "bin-unsure";
+
+function lidPart(bin, label) {
+  const part = document.createElement("div");
+  part.className = "lid-part " + binClass(bin);
+  if (label) {
+    const small = document.createElement("small");
+    small.textContent = label;
+    part.appendChild(small);
+  }
+  part.appendChild(document.createTextNode(bin));
+  return part;
+}
 
 function show(data) {
   results.innerHTML = "";
-  const msg = document.createElement("p");
-  msg.className = "msg" + (data.error || data.ai_down ? " error" : "");
-  msg.textContent = data.error || data.message;
-  results.appendChild(msg);
+  results.removeAttribute("aria-busy");
+  const text = data.error || data.message;
+  if (text) {
+    const msg = document.createElement("p");
+    msg.className = "msg reveal" + (data.error || data.ai_down ? " error" : "");
+    if (data.error || data.ai_down) msg.innerHTML = ALERT_ICON;
+    msg.appendChild(document.createElement("span")).textContent = text;
+    results.appendChild(msg);
+  }
   if (data.ai_down) document.querySelector("#text-form input").focus();
 
-  (data.items || []).forEach((item, i) => {
-    const div = document.createElement("div");
-    div.className = "item";
-    let bin = item.bin;
-    if (item.bin === "Depends") bin = "If clean: " + item.if_clean + ". If dirty: " + item.if_dirty + ".";
-    div.innerHTML = `<div>${i + 1}. <span class="name"></span> <span class="bin"></span></div>
-                     <div class="tip"></div>
-                     <div class="fb">Was this right? <button data-ok="1">Yes</button> <button data-ok="0">No</button></div>`;
-    div.querySelector(".name").textContent = item.name + ":";
-    div.querySelector(".bin").textContent = bin;
-    div.querySelector(".tip").textContent = item.tip || "";
-    div.querySelectorAll(".fb button").forEach(b => b.onclick = async () => {
+  (data.items || []).forEach(item => {
+    const card = document.createElement("article");
+    card.className = "item reveal";
+
+    const lid = document.createElement("div");
+    lid.className = "lid";
+    if (item.bin === "Depends") {
+      lid.append(lidPart(item.if_clean, "If clean"), lidPart(item.if_dirty, "If dirty"));
+    } else {
+      lid.append(lidPart(item.bin));
+    }
+    card.appendChild(lid);
+
+    const body = document.createElement("div");
+    body.className = "item-body";
+    body.innerHTML = `<h3 class="name"></h3><p class="tip"></p>
+                      <div class="fb"><span class="fb-q">Was this right?</span> <button type="button" data-ok="1">Yes</button> <button type="button" data-ok="0">No</button></div>`;
+    body.querySelector(".name").textContent = item.name;
+    body.querySelector(".tip").textContent = item.tip || "";
+    const fb = body.querySelector(".fb");
+    fb.querySelectorAll("button").forEach(b => b.onclick = async () => {
+      fb.querySelectorAll("button").forEach(x => x.disabled = true);
       await fetch("/feedback", {method: "POST", headers: {"Content-Type": "application/json"},
                                 body: JSON.stringify({result: item, ok: b.dataset.ok === "1"})});
-      div.querySelector(".fb").textContent = "Thanks!";
+      fb.textContent = "Thanks!";
+      fb.classList.add("done");
     });
-    results.appendChild(div);
+    card.appendChild(body);
+    results.appendChild(card);
   });
 
-  // Should have from D1: summary grouped by bin (the API already sends by_bin).
   const bins = Object.entries(data.by_bin || {});
   if (bins.length) {
-    const summary = document.createElement("div");
-    summary.className = "summary";
-    summary.innerHTML = "<b>Summary by bin</b>";
+    const summary = document.createElement("section");
+    summary.className = "summary reveal";
+    summary.innerHTML = "<h2>Summary by bin</h2>";
     bins.forEach(([bin, names]) => {
-      const line = document.createElement("div");
-      line.textContent = (bin === "Depends" ? "Depends if clean or dirty" : bin) + ": " + names.join(", ");
-      summary.appendChild(line);
+      const row = document.createElement("div");
+      row.className = "summary-row";
+      const chip = document.createElement("div");
+      chip.className = "summary-bin " + (bin === "Depends" ? "bin-depends" : binClass(bin));
+      chip.textContent = bin === "Depends" ? "Depends if clean or dirty" : bin;
+      const list = document.createElement("div");
+      list.className = "summary-names";
+      list.textContent = names.join(", ");
+      row.append(chip, list);
+      summary.appendChild(row);
     });
     results.appendChild(summary);
   }
 }
 
 async function send(form) {
-  results.innerHTML = '<p class="msg">Sorting...</p>';
+  const buttons = document.querySelectorAll("form button");
+  buttons.forEach(b => b.disabled = true);
+  results.setAttribute("aria-busy", "true");
+  results.innerHTML = '<p class="msg loading"><span class="spinner" aria-hidden="true"></span>Sorting...</p>';
   try {
     const response = await fetch("/sort", {method: "POST", body: new FormData(form)});
     show(await response.json());
   } catch (e) {
     show({error: "Could not reach BinSort. Is the app running?"});
+  } finally {
+    buttons.forEach(b => b.disabled = false);
   }
 }
+
+const photoInput = document.querySelector("#photo-form input[type=file]");
+photoInput.onchange = () => {
+  const file = photoInput.files[0];
+  document.getElementById("picker").classList.toggle("has-file", !!file);
+  document.getElementById("picker-file").textContent = file ? file.name : "Tap to take or choose a photo";
+};
 
 document.getElementById("photo-form").onsubmit = e => { e.preventDefault(); send(e.target); };
 document.getElementById("text-form").onsubmit = e => { e.preventDefault(); send(e.target); };
