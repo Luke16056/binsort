@@ -17,14 +17,16 @@ def test_dirty_pot_says_rinse_and_recycle(db):
     assert "rinse" in result["tip"].lower()
 
 
-def test_dirty_soft_plastic_still_goes_in_general_waste(db):
-    assert BinRules(db).bin_for(make_item("Crisp packet", "soft_plastic", "dirty", 0.9))["bin"] == "General waste"
+def test_dirty_soft_plastic_says_shake_out_and_recycle(db):
+    result = BinRules(db).bin_for(make_item("Crisp packet", "soft_plastic", "dirty", 0.9))
+    assert result["bin"] == "Recycling"
+    assert "shake out" in result["tip"].lower()
 
 
 def test_unknown_condition_gives_both_answers(db):
-    result = BinRules(db).bin_for(make_item("Crisp packet", "soft_plastic", "unknown", 0.9))
+    result = BinRules(db).bin_for(make_item("Pizza box", "cardboard", "unknown", 0.9))
     assert result["bin"] == "Depends"
-    assert (result["if_clean"], result["if_dirty"]) == ("Recycling", "General waste")
+    assert (result["if_clean"], result["if_dirty"]) == ("Recycling", "Food/organic")
 
 
 def test_aerosol_is_hazardous_not_recycling(db):

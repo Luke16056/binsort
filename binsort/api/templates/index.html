@@ -53,37 +53,62 @@
       border-radius: 6px;
     }
 
-    .page {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 20px 16px 48px;
+    body { position: relative; }
+
+    /* Watermark globe: decorative, behind everything, never takes taps. */
+    .backdrop {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 720px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .globe {
+      position: absolute;
+      top: 40px;
+      right: -190px;
+      width: 440px;
+      height: 440px;
+      color: var(--recycling);
+      opacity: .07;
     }
 
-    /* Header */
-    .brand {
+    .topbar, .page, .footer { position: relative; z-index: 1; }
+
+    .topbar {
+      background: rgba(255, 255, 255, .82);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 60px;
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 4px 0 12px;
     }
-    .brand-mark { display: flex; gap: 3px; }
-    .brand-mark span { width: 8px; height: 22px; border-radius: 3px; }
-    .brand-mark span:nth-child(1) { background: var(--recycling); }
-    .brand-mark span:nth-child(2) { background: var(--general); }
-    .brand-mark span:nth-child(3) { background: var(--food); }
-    .brand-mark span:nth-child(4) { background: var(--bottle); }
-    h1 {
+    .topbar svg { width: 26px; height: 26px; color: var(--recycling); flex: none; }
+    .topbar .name-mark {
       margin: 0;
-      font-size: 1.75rem;
-      line-height: 1.1;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
+
+    .page {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+
     .lead {
       margin: 0 0 8px;
-      font-size: 1.25rem;
-      line-height: 1.35;
+      font-size: 1.375rem;
+      line-height: 1.3;
       font-weight: 600;
+      letter-spacing: -0.01em;
       text-wrap: balance;
     }
     .note {
@@ -104,7 +129,7 @@
       min-height: 96px;
       padding: 16px 18px;
       background: var(--surface);
-      border: 2px dashed #9AAAA0;
+      border: 1.5px solid #9AAAA0;
       border-radius: var(--radius);
       cursor: pointer;
       transition: border-color .15s ease-out, background-color .15s ease-out;
@@ -115,7 +140,6 @@
       outline-offset: 3px;
     }
     .picker.has-file {
-      border-style: solid;
       border-color: var(--recycling);
       background: #F3FAF5;
     }
@@ -225,22 +249,21 @@
       flex: 1;
       padding: 10px 16px;
       color: #fff;
-      font-size: 1.1875rem;
-      font-weight: 800;
-      line-height: 1.25;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.3;
     }
     .lid-part small {
       display: block;
       font-size: 0.8125rem;
-      font-weight: 600;
+      font-weight: 500;
     }
     .lid-part + .lid-part { border-left: 2px solid var(--surface); }
     .bin-recycling { background: var(--recycling); }
     .bin-general { background: var(--general); }
     .bin-food { background: var(--food); }
     .bin-bottle { background: var(--bottle); }
-    /* Dashed edge says "unresolved" without relying on colour alone. */
-    .bin-unsure { background: var(--unsure); color: var(--unsure-ink); outline: 2px dashed var(--unsure-ink); outline-offset: -6px; }
+    .bin-unsure { background: var(--unsure); color: var(--unsure-ink); }
 
     .item-body { padding: 14px 16px 16px; }
     .name { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
@@ -292,8 +315,37 @@
       font-size: 0.9375rem;
       line-height: 1.3;
     }
-    .summary-bin.bin-unsure { color: var(--unsure-ink); outline-offset: -4px; }
-    .summary-bin.bin-depends { background: var(--surface); color: var(--ink); border: 2px dashed var(--ink-soft); }
+    .summary-bin.bin-unsure { color: var(--unsure-ink); }
+    .summary-bin.bin-depends { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-soft); }
+
+    .tip-card {
+      margin-top: 28px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .tip-card h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--recycling);
+    }
+    .tip-card h2 svg { width: 20px; height: 20px; flex: none; }
+    .tip-card p { margin: 0; }
+
+    .footer {
+      width: calc(100% - 32px);
+      max-width: 528px;
+      margin: 0 auto;
+      padding: 20px 0 32px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 0.875rem;
+    }
+    .footer p { margin: 0; }
     .summary-names { padding-top: 6px; }
 
     .reveal { animation: reveal .35s cubic-bezier(.16, 1, .3, 1) both; }
@@ -305,17 +357,48 @@
 
     @media (min-width: 700px) {
       .page { padding-top: 56px; }
-      h1 { font-size: 2rem; }
-      .lead { font-size: 1.375rem; }
+      .lead { font-size: 1.625rem; }
+      .globe { top: 10px; right: auto; left: calc(50% + 130px); width: 600px; height: 600px; }
     }
   </style>
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true">
+    <svg class="globe" viewBox="-160 -160 320 320" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+      <defs>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M1 1 L8 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <!-- Globe: outline, meridians, parallels -->
+      <circle r="100"/>
+      <ellipse rx="35" ry="100"/>
+      <ellipse rx="70" ry="100"/>
+      <line x1="0" y1="-100" x2="0" y2="100"/>
+      <line x1="-100" y1="0" x2="100" y2="0"/>
+      <line x1="-93.7" y1="-35" x2="93.7" y2="-35"/>
+      <line x1="-93.7" y1="35" x2="93.7" y2="35"/>
+      <line x1="-71.4" y1="-70" x2="71.4" y2="-70"/>
+      <line x1="-71.4" y1="70" x2="71.4" y2="70"/>
+      <!-- Three chasing arrows on a ring around it -->
+      <path d="M23.4 -132.9 A135 135 0 0 1 132.9 23.4" marker-end="url(#arrowhead)"/>
+      <path d="M103.4 86.8 A135 135 0 0 1 -86.8 103.4" marker-end="url(#arrowhead)"/>
+      <path d="M-126.9 46.2 A135 135 0 0 1 -46.2 -126.9" marker-end="url(#arrowhead)"/>
+    </svg>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.5 6.5h17M9.5 6.5V4.5h5v2"/>
+        <path d="M5.5 6.5l1.2 12.6a1.6 1.6 0 0 0 1.6 1.4h7.4a1.6 1.6 0 0 0 1.6-1.4l1.2-12.6"/>
+        <path d="M10 10.5v6M14 10.5v6"/>
+      </svg>
+      <h1 class="name-mark">BinSort</h1>
+    </div>
+  </header>
+
   <main class="page">
-    <header class="brand">
-      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-      <h1>BinSort</h1>
-    </header>
     <p class="lead">Take one photo of your rubbish and find out which bin each item goes in.</p>
     <p class="note">Your photo is sent to Google's Gemini AI to find the items. Location and other hidden data are removed first, and the photo is never saved.</p>
 
@@ -345,7 +428,33 @@
     </form>
 
     <div id="results" aria-live="polite"></div>
+
+    {%- set tips = [
+      "Recycling must be clean, dry and loose. Don't bag it, and give containers a quick rinse.",
+      "Soft plastics like crisp packets, bread bags and wrappers can go in your recycling bin if they're clean and dry.",
+      "Drinks bottles and cans with the Re-turn logo get your deposit back at a Re-turn machine.",
+      "Aerosols are hazardous waste in Ireland. Bring them to a recycling centre, even when empty.",
+      "Only glass bottles and jars go to the bottle bank. Drinking glasses, mugs and plates go in general waste.",
+      "Takeaway coffee cups have a plastic lining, so they go in general waste. The lid can be recycled.",
+      "Greasy pizza box? Tear off the greasy part for the brown bin and recycle the clean part.",
+      "Toothpaste tubes can't be fully emptied, so they go in general waste.",
+      "Anything with a plug or a battery goes to an electrical drop-off point. Shops that sell batteries take them back for free.",
+      "An EPA study found 64% of items in Irish general waste bins should have gone in the recycling or brown bin.",
+    ] %}
+    <section class="tip-card" aria-labelledby="tip-title">
+      <h2 id="tip-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>
+        </svg>
+        Did you know?
+      </h2>
+      <p>{{ tips | random }}</p>
+    </section>
   </main>
+
+  <footer class="footer">
+    <p>Bin rules based on MyWaste.ie. Found by AI, check before you bin it.</p>
+  </footer>
 
 <script>
 const results = document.getElementById("results");

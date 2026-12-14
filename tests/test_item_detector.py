@@ -13,6 +13,10 @@ def test_material_outside_the_list_becomes_unknown():
     assert item.material == "unknown"
 
 
+def test_item_name_starts_with_a_capital():
+    assert make_item("energy drink can", "drinks_can").name == "Energy drink can"
+
+
 def test_bad_condition_and_confidence_are_made_safe():
     item = make_item("Pot", "plastic_tub", condition="filthy", confidence="very")
     assert item.condition == "unknown"

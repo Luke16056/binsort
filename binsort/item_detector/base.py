@@ -40,6 +40,7 @@ class DetectedItem:
 def make_item(name, material, condition="unknown", confidence=1.0):
     """Build a DetectedItem, forcing anything unexpected into a safe value."""
     name = str(name or "Unknown item").strip()[:60] or "Unknown item"
+    name = name[0].upper() + name[1:]  # "energy drink can" -> "Energy drink can"
     material = str(material or "").strip().lower()
     if material not in MATERIALS:
         material = "unknown"
