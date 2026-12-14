@@ -546,6 +546,7 @@ async function send(form) {
   buttons.forEach(b => b.disabled = true);
   results.setAttribute("aria-busy", "true");
   results.innerHTML = '<p class="msg loading"><span class="spinner" aria-hidden="true"></span>Sorting...</p>';
+  results.scrollIntoView({behavior: "smooth", block: "start"});
   try {
     const response = await fetch("/sort", {method: "POST", body: new FormData(form)});
     show(await response.json());
@@ -561,6 +562,8 @@ photoInput.onchange = () => {
   const file = photoInput.files[0];
   document.getElementById("picker").classList.toggle("has-file", !!file);
   document.getElementById("picker-file").textContent = file ? file.name : "Tap to take or choose a photo";
+  results.innerHTML = "";  // never leave the last photo's answers on screen
+  if (file) send(document.getElementById("photo-form"));  // sort straight away, no extra tap
 };
 
 document.getElementById("photo-form").onsubmit = e => { e.preventDefault(); send(e.target); };
