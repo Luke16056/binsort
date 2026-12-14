@@ -3,17 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#EEF2EF">
+  <meta name="theme-color" content="#06182A">
   <title>BinSort</title>
   <style>
     :root {
-      --paper: #EEF2EF;
-      --surface: #FFFFFF;
-      --ink: #13211A;
-      --ink-soft: #435249;
-      --line: #CCD6CF;
+      --space: #030A14;
+      --ocean: #0B2E4A;
+      --ocean-glass: rgba(6, 24, 42, .78);
+      --leaf: #2C7A32;
+      --leaf-deep: #215F27;
+      --leaf-light: #9ADB9C;
+      --surface: #FBF9F4;
+      --field: #FFFFFF;
+      --ink: #10263A;
+      --ink-soft: #44586A;
+      --line: #DDD9CE;
+      --field-line: #74858F;
       --focus: #0B57D0;
-      --action: #13211A;
       --error-bg: #FBE4E1;
       --error-ink: #8A1C10;
 
@@ -25,24 +31,28 @@
       --unsure: #F2B630;
       --unsure-ink: #13211A;
 
-      --radius: 14px;
+      --radius: 18px;
+      --shadow: 0 2px 6px rgba(3, 10, 20, .16), 0 18px 44px rgba(3, 10, 20, .28);
       --tap: 52px;
       color-scheme: light;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; background: var(--space); scroll-padding-top: 76px; }
 
     body {
       margin: 0;
-      background: var(--paper);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
       color: var(--ink);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
       font-size: 1.0625rem;
       line-height: 1.5;
-      caret-color: var(--recycling);
-      accent-color: var(--recycling);
+      caret-color: var(--leaf);
+      accent-color: var(--leaf);
     }
 
     ::selection { background: #BFE3C9; color: var(--ink); }
@@ -53,66 +63,78 @@
       border-radius: 6px;
     }
 
-    body { position: relative; }
-
-    /* Watermark globe: decorative, behind everything, never takes taps. */
-    .backdrop {
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 720px;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 0;
+    /* Fixed layer instead of background-attachment: fixed, which iOS Safari ignores. */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(rgba(3, 10, 20, .45), rgba(3, 10, 20, 0) 45%),
+        url("{{ url_for('static', filename='earth.jpg') }}") bottom center / cover no-repeat;
     }
-    .globe {
-      position: absolute;
-      top: 40px;
-      right: -190px;
-      width: 440px;
-      height: 440px;
-      color: var(--recycling);
-      opacity: .07;
-    }
-
-    .topbar, .page, .footer { position: relative; z-index: 1; }
 
     .topbar {
-      background: rgba(255, 255, 255, .82);
-      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--ocean-glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, .14);
+      color: #fff;
     }
     .topbar-inner {
-      max-width: 560px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 0 20px;
       height: 60px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .topbar svg { width: 26px; height: 26px; color: var(--recycling); flex: none; }
-    .topbar .name-mark {
+    .topbar svg { width: 26px; height: 26px; color: var(--leaf-light); flex: none; }
+    .name-mark {
       margin: 0;
       font-size: 1.25rem;
-      font-weight: 700;
+      font-weight: 650;
       letter-spacing: -0.01em;
     }
 
     .page {
-      max-width: 560px;
+      width: 100%;
+      max-width: 640px;
       margin: 0 auto;
-      padding: 28px 16px 40px;
+      padding: 36px 16px 48px;
     }
+
+    .hero { margin-bottom: 28px; color: #fff; text-shadow: 0 1px 14px rgba(3, 10, 20, .7); }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.5rem);
+      line-height: 1.08;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    .hero p { margin: 0; font-size: 1.1875rem; line-height: 1.4; text-wrap: balance; }
+
+    .upload, .item, .summary, .tip-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .upload { padding: 22px 18px; border-radius: 24px; }
 
     .lead {
       margin: 0 0 8px;
-      font-size: 1.375rem;
-      line-height: 1.3;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      text-wrap: balance;
+      font-size: 1.1875rem;
+      line-height: 1.35;
+      font-weight: 650;
+      text-wrap: pretty;
     }
     .note {
-      margin: 0 0 20px;
+      margin: 0 0 18px;
       font-size: 0.9375rem;
       color: var(--ink-soft);
     }
@@ -128,22 +150,22 @@
       gap: 14px;
       min-height: 96px;
       padding: 16px 18px;
-      background: var(--surface);
-      border: 1.5px solid #9AAAA0;
-      border-radius: var(--radius);
+      background: var(--field);
+      border: 1.5px solid var(--field-line);
+      border-radius: 14px;
       cursor: pointer;
       transition: border-color .15s ease-out, background-color .15s ease-out;
     }
-    .picker:hover { border-color: var(--recycling); }
+    .picker:hover { border-color: var(--leaf); }
     .picker:focus-within {
       outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
     .picker.has-file {
-      border-color: var(--recycling);
-      background: #F3FAF5;
+      border-color: var(--leaf);
+      background: #F1F8EF;
     }
-    .picker svg { flex: none; width: 36px; height: 36px; color: var(--recycling); }
+    .picker svg { flex: none; width: 36px; height: 36px; color: var(--leaf); }
     .picker-text { display: grid; min-width: 0; }
     .picker-title { font-weight: 700; font-size: 1.125rem; }
     .picker-file {
@@ -173,17 +195,17 @@
       width: 100%;
       padding: 14px 20px;
       border: 0;
-      background: var(--action);
+      background: var(--leaf);
       color: #fff;
       font-size: 1.125rem;
       font-weight: 700;
       transition: background-color .15s ease-out, transform .1s ease-out;
     }
-    .primary:hover { background: #24382D; }
+    .primary:hover { background: var(--leaf-deep); }
     .primary:active { transform: scale(.985); }
     button:disabled { opacity: .55; cursor: progress; }
 
-    .divider { margin: 28px 0 20px; border: 0; border-top: 1px solid var(--line); }
+    .divider { margin: 22px 0 18px; border: 0; border-top: 1px solid var(--line); }
 
     .text-form label { display: block; font-weight: 700; margin-bottom: 8px; }
     .text-row { display: flex; gap: 8px; }
@@ -194,30 +216,30 @@
       padding: 12px 14px;
       font: inherit;
       color: var(--ink);
-      background: var(--surface);
-      border: 2px solid #9AAAA0;
+      background: var(--field);
+      border: 1.5px solid var(--field-line);
       border-radius: 12px;
     }
-    input[type=text]::placeholder { color: #66746B; }
+    input[type=text]::placeholder { color: #5F707C; }
     input[type=text]:focus-visible { border-color: var(--focus); border-radius: 12px; }
     .secondary {
       padding: 0 22px;
-      border: 2px solid var(--ink);
-      background: var(--surface);
-      color: var(--ink);
+      border: 1.5px solid var(--ocean);
+      background: transparent;
+      color: var(--ocean);
       font-weight: 700;
     }
-    .secondary:hover { background: #E3EAE5; }
+    .secondary:hover { background: #E6EDF0; }
 
     /* Results */
-    #results { margin-top: 28px; display: grid; gap: 14px; }
+    #results { margin-top: 20px; display: grid; gap: 14px; }
     #results:empty { display: none; }
 
     .msg {
       margin: 0;
       padding: 12px 14px;
       border-radius: 12px;
-      background: #E1E8E3;
+      background: #E4EEF3;
       font-weight: 600;
     }
     .msg.error {
@@ -230,19 +252,14 @@
     .msg.loading { display: flex; align-items: center; gap: 10px; }
     .spinner {
       width: 18px; height: 18px;
-      border: 3px solid #B5C2B9;
+      border: 3px solid #B3C3CD;
       border-top-color: var(--ink);
       border-radius: 50%;
       animation: spin .8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .item {
-      background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: 0 1px 2px rgba(19, 33, 26, .08), 0 4px 12px rgba(19, 33, 26, .06);
-      overflow: hidden;
-    }
+    .item { overflow: hidden; }
     /* The "lid": a band in the bin's own colour. */
     .lid { display: flex; }
     .lid-part {
@@ -292,12 +309,7 @@
     .fb button:hover { border-color: var(--ink); }
     .fb.done { color: var(--recycling); }
 
-    .summary {
-      padding: 16px;
-      background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: 0 1px 2px rgba(19, 33, 26, .08), 0 4px 12px rgba(19, 33, 26, .06);
-    }
+    .summary { padding: 18px; }
     .summary h2 { margin: 0 0 12px; font-size: 1.125rem; }
     .summary-row {
       display: grid;
@@ -318,114 +330,100 @@
     .summary-bin.bin-unsure { color: var(--unsure-ink); }
     .summary-bin.bin-depends { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-soft); }
 
-    .tip-card {
-      margin-top: 28px;
-      padding: 16px 18px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-    }
-    .tip-card h2 {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0 0 6px;
-      font-size: 1rem;
-      color: var(--recycling);
-    }
-    .tip-card h2 svg { width: 20px; height: 20px; flex: none; }
+    /* relative: otherwise the results grid paints its shadow over this card. */
+    .tip-card { position: relative; margin-top: 20px; padding: 18px; }
+    .tip-card h2 { margin: 0 0 4px; font-size: 1.0625rem; color: var(--leaf); }
     .tip-card p { margin: 0; }
 
     .footer {
-      width: calc(100% - 32px);
-      max-width: 528px;
-      margin: 0 auto;
-      padding: 20px 0 32px;
-      border-top: 1px solid var(--line);
-      color: var(--ink-soft);
+      margin-top: auto;
+      padding: 20px;
+      background: var(--ocean-glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      color: #fff;
       font-size: 0.875rem;
+    }
+    .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 24px;
     }
     .footer p { margin: 0; }
     .summary-names { padding-top: 6px; }
 
-    .reveal { animation: reveal .35s cubic-bezier(.16, 1, .3, 1) both; }
+    .reveal { animation: reveal .35s cubic-bezier(.16, 1, .3, 1); }
     @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
 
-    @media (min-width: 700px) {
-      .page { padding-top: 56px; }
-      .lead { font-size: 1.625rem; }
-      .globe { top: 10px; right: auto; left: calc(50% + 130px); width: 600px; height: 600px; }
+    /* Short screens: the photo shrinks, so clouds sit behind the headline. */
+    @media (max-height: 560px), (max-height: 700px) and (max-width: 480px) {
+      body::before { box-shadow: inset 0 0 0 100vmax rgba(3, 10, 20, .55); }
     }
+
+    @media (min-width: 700px) {
+      .page { padding: 64px 16px 72px; }
+      .hero { margin-bottom: 40px; text-align: center; }
+      .upload { padding: 32px; }
+      .tip-card { padding: 20px 32px; }
+      .lead { font-size: 1.3125rem; }
+    }
+    /* Wider than the card so the headline stays on one line over the dark sky. */
+    @media (min-width: 860px) { .hero { margin-inline: -100px; } }
   </style>
 </head>
 <body>
-  <div class="backdrop" aria-hidden="true">
-    <svg class="globe" viewBox="-160 -160 320 320" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
-      <defs>
-        <marker id="arrowhead" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M1 1 L8 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
-        </marker>
-      </defs>
-      <!-- Globe: outline, meridians, parallels -->
-      <circle r="100"/>
-      <ellipse rx="35" ry="100"/>
-      <ellipse rx="70" ry="100"/>
-      <line x1="0" y1="-100" x2="0" y2="100"/>
-      <line x1="-100" y1="0" x2="100" y2="0"/>
-      <line x1="-93.7" y1="-35" x2="93.7" y2="-35"/>
-      <line x1="-93.7" y1="35" x2="93.7" y2="35"/>
-      <line x1="-71.4" y1="-70" x2="71.4" y2="-70"/>
-      <line x1="-71.4" y1="70" x2="71.4" y2="70"/>
-      <!-- Three chasing arrows on a ring around it -->
-      <path d="M23.4 -132.9 A135 135 0 0 1 132.9 23.4" marker-end="url(#arrowhead)"/>
-      <path d="M103.4 86.8 A135 135 0 0 1 -86.8 103.4" marker-end="url(#arrowhead)"/>
-      <path d="M-126.9 46.2 A135 135 0 0 1 -46.2 -126.9" marker-end="url(#arrowhead)"/>
-    </svg>
-  </div>
-
   <header class="topbar">
     <div class="topbar-inner">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3.5 6.5h17M9.5 6.5V4.5h5v2"/>
-        <path d="M5.5 6.5l1.2 12.6a1.6 1.6 0 0 0 1.6 1.4h7.4a1.6 1.6 0 0 0 1.6-1.4l1.2-12.6"/>
-        <path d="M10 10.5v6M14 10.5v6"/>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5.5 18.5C3.5 10 9 4 20.5 3.5 21 14.5 14.5 20.5 5.5 18.5z"/>
+        <path d="M3 21.5C6 16 10 12 15 9"/>
       </svg>
-      <h1 class="name-mark">BinSort</h1>
+      <p class="name-mark">BinSort</p>
     </div>
   </header>
 
   <main class="page">
-    <p class="lead">Take one photo of your rubbish and find out which bin each item goes in.</p>
-    <p class="note">Your photo is sent to Google's Gemini AI to find the items. Location and other hidden data are removed first, and the photo is never saved.</p>
+    <div class="hero">
+      <h1>Sort your rubbish in one photo.</h1>
+      <p>Every item in the right bin helps the planet.</p>
+    </div>
 
-    <form id="photo-form" class="photo-form">
-      <label class="picker" id="picker">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.3-2h7l1.3 2h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/>
-          <circle cx="12" cy="13" r="3.8"/>
-        </svg>
-        <span class="picker-text">
-          <span class="picker-title">Photo of your rubbish</span>
-          <span class="picker-file" id="picker-file">Tap to take or choose a photo</span>
-        </span>
-        <input type="file" name="photo" accept="image/*" capture="environment" required>
-      </label>
-      <button type="submit" class="primary">Sort my rubbish</button>
-    </form>
+    <section class="upload" aria-label="Sort your rubbish">
+      <p class="lead">Take one photo of your rubbish and find out which bin each item goes in.</p>
+      <p class="note">Your photo is sent to Google's Gemini AI to find the items. Location and other hidden data are removed first, and the photo is never saved.</p>
 
-    <hr class="divider">
+      <form id="photo-form" class="photo-form">
+        <label class="picker" id="picker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.3-2h7l1.3 2h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/>
+            <circle cx="12" cy="13" r="3.8"/>
+          </svg>
+          <span class="picker-text">
+            <span class="picker-title">Photo of your rubbish</span>
+            <span class="picker-file" id="picker-file">Tap to take or choose a photo</span>
+          </span>
+          <input type="file" name="photo" accept="image/*" capture="environment" required>
+        </label>
+        <button type="submit" class="primary">Sort my rubbish</button>
+      </form>
 
-    <form id="text-form" class="text-form">
-      <label for="text-item">Or type an item</label>
-      <div class="text-row">
-        <input type="text" id="text-item" name="text" placeholder="e.g. dirty yoghurt pot" autocomplete="off">
-        <button type="submit" class="secondary">Check</button>
-      </div>
-    </form>
+      <hr class="divider">
+
+      <form id="text-form" class="text-form">
+        <label for="text-item">Or type an item</label>
+        <div class="text-row">
+          <input type="text" id="text-item" name="text" placeholder="e.g. dirty yoghurt pot" autocomplete="off">
+          <button type="submit" class="secondary">Check</button>
+        </div>
+      </form>
+    </section>
 
     <div id="results" aria-live="polite"></div>
 
@@ -442,18 +440,16 @@
       "An EPA study found 64% of items in Irish general waste bins should have gone in the recycling or brown bin.",
     ] %}
     <section class="tip-card" aria-labelledby="tip-title">
-      <h2 id="tip-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>
-        </svg>
-        Did you know?
-      </h2>
+      <h2 id="tip-title">Did you know?</h2>
       <p>{{ tips | random }}</p>
     </section>
   </main>
 
   <footer class="footer">
-    <p>Bin rules based on MyWaste.ie. Found by AI, check before you bin it.</p>
+    <div class="footer-inner">
+      <p>Bin rules based on MyWaste.ie. Found by AI, check before you bin it.</p>
+      <p>Earth photo: NASA</p>
+    </div>
   </footer>
 
 <script>
